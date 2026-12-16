@@ -11,8 +11,6 @@ Projeto de automação de testes de API da [ServeRest](https://serverest.dev), u
 
 ## Tecnologias
 
-ecnologias
-
 | Tecnologia | Versão | Uso |
 |---|---:|---|
 | [Node.js](https://nodejs.org/) | `24.18.0` | Runtime JavaScript local e suporte à execução do Newman. |
