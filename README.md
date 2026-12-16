@@ -11,11 +11,18 @@ Projeto de automação de testes de API da [ServeRest](https://serverest.dev), u
 
 ## Tecnologias
 
-- [Postman](https://www.postman.com/) — coleção, ambiente e scripts de teste.
-- JavaScript — asserções executadas pelo Postman.
-- [Ajv](https://ajv.js.org/) — validação de contratos JSON em alguns cenários.
-- [Newman](https://www.npmjs.com/package/newman) — execução da coleção pela linha de comando.
-- [RandomUser](https://randomuser.me/) — fonte externa para geração de nome e senha.
+ecnologias
+
+| Tecnologia | Versão | Uso |
+|---|---:|---|
+| [Node.js](https://nodejs.org/) | `24.18.0` | Runtime JavaScript local e suporte à execução do Newman. |
+| [Postman](https://www.postman.com/) | `12.41.1` | Criação e execução manual da coleção e do ambiente. |
+| JavaScript (Postman Sandbox) | Sem versão ECMAScript explicitamente informada | Scripts pré e pós-requisição. O Postman documenta o Sandbox como um runtime baseado em Node.js; a documentação consultada não especifica uma versão ECMAScript própria para o Postman `12.41.1`. |
+| [Newman](https://www.npmjs.com/package/newman) | `6.2.3` | Execução da coleção pela linha de comando. |
+| [Ajv](https://ajv.js.org/) | Versão não fixada na coleção | Validação de contratos JSON. A coleção importa `ajv` pelo Sandbox, mas não declara versão do pacote. |
+| Chai (`pm.expect`) | Integrado ao Postman; versão não declarada | Asserções de testes, como igualdade, tipo e presença de propriedades. |
+| ServeRest | API pública (`https://serverest.dev`) | API alvo dos cenários de usuário e login. |
+| RandomUser | API pública (`https://randomuser.me/api/`) | Geração de nome e senha para massa de teste.
 
 ## Estrutura
 
@@ -35,8 +42,8 @@ Projeto de automação de testes de API da [ServeRest](https://serverest.dev), u
 |---|---|---|
 | Listar usuários | `GET /usuarios` | Status `200`, contrato da resposta, quantidade compatível com a lista, IDs únicos e campos de identificação preenchidos. |
 | Cadastrar usuário | `POST /usuarios` | Status `201`, contrato com mensagem e ID, mensagem de sucesso e armazenamento do ID para requisições seguintes. |
-| Buscar usuário | `GET /usuarios/{id}` | Status `200` e presença de nome, e-mail e ID. |
-| Login | `POST /login` | Status `200` para as credenciais do usuário criado. |
+| Buscar usuário | `GET /usuarios/{id}` | Status `200` e presença de nome, validação de contrato,e-mail e ID. |
+| Login | `POST /login` | Status `200` para as credenciais do usuário criado, validação do token JWT. |
 | Editar usuário | `PUT /usuarios/{id}` | Status `200` e mensagem de alteração bem-sucedida. |
 | Excluir usuário | `DELETE /usuarios/{id}` | Status `200` e mensagem de exclusão bem-sucedida. |
 
@@ -82,7 +89,6 @@ newman run "Loja Virtual.postman_collection.json" --environment "Testes.postman_
 
 ## Observações de qualidade
 
-- A checagem de tempo de resposta do cenário de listagem usa limite efetivo de **1.000 ms**, embora o nome do teste mencione 2.000 ms. Convém alinhar o nome e o limite para evitar ambiguidade nos relatórios.
 - O serviço RandomUser é uma dependência externa: indisponibilidade ou mudança no serviço pode impedir a preparação da massa. Para execuções reproduzíveis, considere permitir massa fixa/local como alternativa.
 - As variáveis do ambiente exportado contêm valores de exemplo. O fluxo de cadastro atualiza os dados dinâmicos; evite tratar valores exportados como credenciais permanentes.
 - A coleção valida cenários positivos. Para ampliar a cobertura, podem ser adicionados casos negativos, como e-mail duplicado, campos obrigatórios ausentes, credenciais inválidas, ID inexistente e tentativas de acesso sem autorização.
