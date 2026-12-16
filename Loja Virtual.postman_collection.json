@@ -1,0 +1,498 @@
+{
+  "info": {
+    "_postman_id": "80884ca4-0529-4f67-b0bc-b34990110544",
+    "name": "Loja Virtual",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "37639786",
+    "_collection_link": "https://go.postman.co/collection/37639786-80884ca4-0529-4f67-b0bc-b34990110544?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Usuários",
+      "item": [
+        {
+          "name": "Listar usuários cadastrados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "/// SCHEMA ///",
+                  "",
+                  "const schema = {",
+                  "  \"type\": \"object\",",
+                  "  \"properties\": {",
+                  "    \"quantidade\": {",
+                  "      \"type\": \"integer\"",
+                  "    },",
+                  "    \"usuarios\": {",
+                  "      \"type\": \"array\",",
+                  "      \"items\": {",
+                  "        \"type\": \"object\",",
+                  "        \"properties\": {",
+                  "          \"nome\": {",
+                  "            \"type\": \"string\"",
+                  "          },",
+                  "          \"email\": {",
+                  "            \"type\": \"string\"",
+                  "          },",
+                  "          \"password\": {",
+                  "            \"type\": \"string\"",
+                  "          },",
+                  "          \"administrador\": {",
+                  "            \"type\": \"string\",",
+                  "            \"enum\": [\"true\", \"false\"]",
+                  "          },",
+                  "          \"_id\": {",
+                  "            \"type\": \"string\"",
+                  "          }",
+                  "        },",
+                  "        \"required\": [",
+                  "          \"nome\",",
+                  "          \"email\",",
+                  "          \"password\",",
+                  "          \"administrador\",",
+                  "          \"_id\"",
+                  "        ]",
+                  "      }",
+                  "    }",
+                  "  },",
+                  "  \"required\": [",
+                  "    \"quantidade\",",
+                  "    \"usuarios\"",
+                  "  ]",
+                  "}",
+                  "",
+                  "/// CASOS DE TESTES ///",
+                  "",
+                  "pm.test(\"Status da requisição é 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Tempo de resposta menos de 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "",
+                  "const Ajv = require('ajv');",
+                  "const ajv = new Ajv();",
+                  "const validate = ajv.compile(schema);",
+                  "",
+                  "pm.test('Validação de contrato', function () {",
+                  "    pm.expect(validate(pm.response.json())).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"Valor em quantidade deve corresponder ao total de usuários\", () => {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    pm.expect(response.quantidade)",
+                  "        .to.eql(response.usuarios.length);",
+                  "});",
+                  "",
+                  "pm.test(\"Não deve existir ID duplicado\", () => {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    const ids = response.usuarios.map(user => user._id);",
+                  "",
+                  "    pm.expect(new Set(ids).size).to.eql(ids.length);",
+                  "});",
+                  "",
+                  "pm.test(\"Usuários possuem identificação\", () => {",
+                  "    const response = pm.response.json();",
+                  "",
+                  "    response.usuarios.forEach(user => {",
+                  "        pm.expect(user.nome.trim()).to.not.equal(\"\");",
+                  "        pm.expect(user._id.trim()).to.not.equal(\"\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/usuarios",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "/// SCHEMA ///",
+                  "",
+                  "const schema = {",
+                  "    \"type\": \"object\",",
+                  "    \"properties\": {",
+                  "        \"message\": {",
+                  "            \"type\": \"string\"",
+                  "        },",
+                  "        \"_id\": {",
+                  "            \"type\": \"string\"",
+                  "        }",
+                  "    },",
+                  "    \"required\": [",
+                  "        \"message\",",
+                  "        \"_id\"",
+                  "    ],",
+                  "    \"additionalProperties\": false",
+                  "};",
+                  "",
+                  "// Declaração de variáveis escopo externo //",
+                  "const response = pm.response.json();",
+                  "",
+                  "/// CASOS DE TESTE ///",
+                  "",
+                  "pm.test(\"Cadastro realizado com sucesso\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"ID do usuário foi retornado\", function () {",
+                  "",
+                  "    pm.expect(response).to.have.property(\"_id\");",
+                  "    pm.expect(response._id).to.be.a(\"string\").and.not.empty;",
+                  "",
+                  "});",
+                  "",
+                  "const Ajv = require('ajv');",
+                  "const ajv = new Ajv();",
+                  "const validate = ajv.compile(schema);",
+                  "",
+                  "pm.test(\"Validação de contrato\", function () {",
+                  "    pm.expect(validate(pm.response.json())).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"Deve retornar mensagem de sucesso no cadastro\", function () {",
+                  "    const response = pm.response.json()",
+                  "    pm.expect(response.message).to.eql(\"Cadastro realizado com sucesso\");",
+                  "});",
+                  "",
+                  "/// ARMAZENAR DADOS DA RESPOSTA ///",
+                  "",
+                  "pm.environment.set(\"usuario_id\", response._id);",
+                  "",
+                  "console.log(\"ID do usuário cadastrado:\", response._id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "/// DADOS GERADOS PARA CADASTRO ///",
+                  "",
+                  "// Nome, Senha: busca dados de usuário via API externa",
+                  "pm.sendRequest(\"https://randomuser.me/api/\", function (err, res) {",
+                  "    if (err || res.code !== 200) {",
+                  "        console.error(\"Falha ao gerar massa:\", err || res.status);",
+                  "    } else {",
+                  "        const user = res.json().results[0];",
+                  "        pm.environment.set(\"nomeUsuario\", user.name.first);",
+                  "        pm.environment.set(\"senhaUsuario\", user.login.password);",
+                  "    }",
+                  "",
+                  "    // Email",
+                  "    pm.environment.set(\"emailUsuario\", `qa_${Date.now()}@teste.com`);",
+                  "",
+                  "    // Administrador",
+                  "    pm.environment.set(\"administrador\", \"false\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"{{nomeUsuario}}\",\n  \"email\": \"{{emailUsuario}}\",\n  \"password\": \"{{senhaUsuario}}\",\n  \"administrador\": \"{{administrador}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/usuarios",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar usuário por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "/// CASOS DE TESTE ///",
+                  "",
+                  "pm.test(\"Status code 200 de busca de usuário específicco feita com sucesso\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"O corpo da resposta contém os campos esperados\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"nome\");",
+                  "    pm.expect(jsonData).to.have.property(\"email\");",
+                  "    pm.expect(jsonData).to.have.property(\"_id\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/usuarios/{{usuario_id}}",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "/// CASOS DE TESTE ///",
+                  "",
+                  "pm.test(\"Login feito com sucesso\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailUsuario}}\",\n  \"password\": \"{{senhaUsuario}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/login",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "/// CASOS DE TESTE ///",
+                  "",
+                  "pm.test(\"Status code 200 de edição de usuário com sucesso\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validar mensagem de edição com sucesso\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"message\", \"Registro alterado com sucesso\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"{{nomeUsuario}}\",\n  \"email\": \"{{emailUsuario}}\",\n  \"password\": \"@Aa123456\",\n  \"administrador\": \"true\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseURL}}/usuarios/{{usuario_id}}",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "/// CASOS DE TESTE ///",
+                  "",
+                  "pm.test(\"Status code 200 de exclusão de usuário com sucesso\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validar mensagem de sucesso na exclusão\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.eql(\"Registro excluído com sucesso\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/usuarios/{{usuario_id}}",
+              "host": [
+                "{{baseURL}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Geração de Massas",
+      "item": [
+        {
+          "name": "Gerar massa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Testando se a massa foi gerada com sucesso\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "///CAPTURAR: NOME, SENHA",
+                  "pm.environment.set(\"nomeUsuario\", pm.response.json().results[0].name.first);",
+                  "pm.environment.set(\"senhaUsuario\", pm.response.json().results[0].login.password);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "dataType",
+                "value": "json"
+              }
+            ],
+            "url": {
+              "raw": "https://randomuser.me/api/",
+              "protocol": "https",
+              "host": [
+                "randomuser",
+                "me"
+              ],
+              "path": [
+                "api",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
