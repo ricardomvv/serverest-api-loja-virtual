@@ -86,6 +86,7 @@ newman run "Loja Virtual.postman_collection.json" --environment "Testes.postman_
 - O serviço RandomUser é uma dependência externa: indisponibilidade ou mudança no serviço pode impedir a preparação da massa. Para execuções reproduzíveis, considere permitir massa fixa/local como alternativa.
 - As variáveis do ambiente exportado contêm valores de exemplo. O fluxo de cadastro atualiza os dados dinâmicos; evite tratar valores exportados como credenciais permanentes.
 - A coleção valida cenários positivos. Para ampliar a cobertura, podem ser adicionados casos negativos, como e-mail duplicado, campos obrigatórios ausentes, credenciais inválidas, ID inexistente e tentativas de acesso sem autorização.
+- Por isso, novas versões serão disponibilizados para aplicar essas melhorias. 
 
 ## Artefatos
 
