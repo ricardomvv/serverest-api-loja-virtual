@@ -40,10 +40,10 @@ jobs:
 
       # Runs a set of commands using the runners shell
       - name: Run Test
-        run: newman run "Loja Virtual.postman_collection.json" -e "Testes.postman_environment.json" -r cli,htmlextra
+        run: newman run "Loja Virtual.postman_collection.json" -e "Testes.postman_environment.json" -r cli,htmlextra --reporter-htmlextra-timezone "America/Sao_Paulo" --reporter-htmlextra-export "newman/Loja Virtual-$(date +'%Y-%m-%d-%H-%M-%S').html"
 
-      - name: Report
+      - name: Reports
         uses: actions/upload-artifact@v6
         with:
-          name: Reports 
+          name: Report Tests
           path: newman
